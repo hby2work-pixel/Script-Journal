@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скриптърски Дневник</title>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --star-color: #ffc107;
+
+            /* Light Theme */
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --container-bg: #ffffff;
+            --border-color: #dee2e6;
+            --table-stripe-color: #f2f2f2;
+            --table-hover-color: #e9ecef;
+            --header-bg: #343a40;
+            --header-text: #ffffff;
+            --input-shadow: rgba(13, 110, 253, 0.25);
+        }
+
+        .dark-mode {
+            /* Dark Theme */
+            --bg-color: #212529;
+            --text-color: #e9ecef;
+            --container-bg: #343a40;
+            --border-color: #495057;
+            --table-stripe-color: #2c3034;
+            --table-hover-color: #3e444a;
+            --header-bg: #212529;
+            --header-text: #ffffff;
+            --input-shadow: rgba(13, 110, 253, 0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            position: relative;
+            max-width: 1400px;
+            margin: auto;
+            background: var(--container-bg);
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .theme-switcher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 24px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        h1, h2 {
+            text-align: center;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+            align-items: end;
+        }
+
+        .form-grid .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group-checkbox {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            height: 100%;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1em;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--input-shadow);
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+        }
+
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .star-rating input[type="radio"] { display: none; }
+
+        .star-rating label {
+            font-size: 28px;
+            color: var(--border-color);
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            transition: color 0.2s;
+        }
+
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: var(--star-color);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            color: white;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .primary { background-color: var(--primary-color); }
+        .primary:hover { background-color: #0b5ed7; }
+        
+        .secondary { background-color: var(--secondary-color); }
+        .secondary:hover { background-color: #5a6268; }
+
+        .danger { background-color: var(--danger-color); }
+        .danger:hover { background-color: #bb2d3b; }
+
+        .success { background-color: var(--success-color); }
+        .success:hover { background-color: #157347; }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            position: sticky;
+            top: 0;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--table-stripe-color);
+        }
+        
+        tr:hover {
+            background-color: var(--table-hover-color);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            padding: 5px;
+            color: var(--secondary-color);
+        }
+        .action-btn:hover {
+            color: var(--primary-color);
+        }
+        .delete-btn:hover {
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="theme-switcher" class="theme-switcher" title="Смяна на темата">
+        <!-- Icon will be set by JS -->
+    </div>
+    <h1>� Скриптърски Дневник</h1>
+    
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="shot">Кадър (Сцена)</label>
+            <input type="text" id="shot" placeholder="пр. 15">
+        </div>
+        <div class="form-group">
+            <label for="take">Дубъл</label>
+            <input type="number" id="take" placeholder="пр. 1" min="1">
+        </div>
+        <div class="form-group">
+            <label for="plan">План</label>
+            <input type="text" id="plan" placeholder="пр. Общ">
+        </div>
+        <div class="form-group">
+            <label for="sound">Звук (файл/ролка)</label>
+            <input type="text" id="sound" placeholder="пр. 45A">
+        </div>
+        <div class="form-group full-width">
+            <label for="action-desc">Описание на действието</label>
+            <input type="text" id="action-desc" placeholder="пр. Влиза в стаята и сяда на стола">
+        </div>
+        <div class="form-group">
+            <label>Рейтинг</label>
+            <div class="star-rating">
+                <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 звезди">★</label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 звезди">★</label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 звезди">★</label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 звезди">★</label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 звезда">★</label>
+            </div>
+        </div>
+        <div class="form-group form-group-checkbox">
+            <input type="checkbox" id="sound-ok">
+            <label for="sound-ok" style="margin-bottom: 0;">Звук ОК?</label>
+        </div>
+    </div>
+    
+    <div class="button-group">
+        <button id="saveBtn" class="primary">Запиши</button>
+        <button onclick="addAndNext()" class="secondary">Запиши и следващ дубъл</button>
+    </div>
+
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid var(--border-color);">
+
+    <h2>Записани тейкове</h2>
+    <div class="table-wrapper">
+        <table id="logTable">
+            <thead>
+                <tr>
+                    <th>Дата и час</th>
+                    <th>Кадър</th>
+                    <th>Дубъл</th>
+                    <th>План</th>
+                    <th>Описание</th>
+                    <th>Рейтинг</th>
+                    <th>Звук (файл)</th>
+                    <th>Звук ОК?</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Log entries will be populated here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="button-group" style="margin-top: 20px;">
+        <button onclick="downloadCSV()" class="success">Изтегли като CSV</button>
+        <button onclick="clearAllData()" class="danger">Изтрий всичко</button>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const shotInput = document.getElementById('shot');
+    const takeInput = document.getElementById('take');
+    const planInput = document.getElementById('plan');
+    const actionDescInput = document.getElementById('action-desc');
+    const soundInput = document.getElementById('sound');
+    const soundOkInput = document.getElementById('sound-ok');
+    const logTableBody = document.querySelector('#logTable tbody');
+    const saveBtn = document.getElementById('saveBtn');
+    const themeSwitcher = document.getElementById('theme-switcher');
+
+    // Data store
+    let takes = [];
+    let editingIndex = null;
+
+    // --- Core Functions ---
+
+    /**
+     * Renders the takes array into the HTML table.
+     */
+    function renderTable() {
+        logTableBody.innerHTML = '';
+        if (takes.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 9;
+            td.textContent = 'Все още няма записани тейкове.';
+            td.style.textAlign = 'center';
+            tr.appendChild(td);
+            logTableBody.appendChild(tr);
+            return;
+        }
+
+        // Sort by date descending
+        takes.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        takes.forEach((take, index) => {
+            const originalIndex = takes.findIndex(t => t.id === take.id);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${formatDate(take.timestamp)}</td>
+                <td>${escapeHTML(take.shot)}</td>
+                <td>${escapeHTML(take.take)}</td>
+                <td>${escapeHTML(take.plan)}</td>
+                <td>${escapeHTML(take.description)}</td>
+                <td>${'★'.repeat(take.rating)}${'☆'.repeat(5 - take.rating)}</td>
+                <td>${escapeHTML(take.sound)}</td>
+                <td>${take.soundOk ? 'Да' : 'Не'}</td>
+                <td class="action-cell">
+                    <button class="action-btn" onclick="startEdit(${originalIndex})" title="Редактирай">✏️</button>
+                    <button class="action-btn delete-btn" onclick="deleteTake(${originalIndex})" title="Изтрий">🗑️</button>
+                </td>
+            `;
+            logTableBody.appendChild(tr);
+        });
+    }
+
+    /**
+     * Saves the current takes array to localStorage.
+     */
+    function saveToLocalStorage() {
+        localStorage.setItem('scriptLogData', JSON.stringify(takes));
+    }
+
+    /**
+     * Loads data from localStorage on page start.
+     */
+    function loadFromLocalStorage() {
+        const data = localStorage.getItem('scriptLogData');
+        if (data) {
+            // Backward compatibility for old data
+            takes = JSON.parse(data).map(t => ({
+                id: t.id || Date.now() + Math.random(), // Add unique ID if missing
+                timestamp: t.timestamp || new Date().toISOString(),
+                soundOk: t.soundOk || false,
+                ...t
+            }));
+        }
+        renderTable();
+    }
+
+    /**
+     * Gathers data from form, validates it, and adds/updates a take.
+     */
+    function saveTake() {
+        const shot = shotInput.value.trim();
+        const take = takeInput.value.trim();
+        const plan = planInput.value.trim();
+        const description = actionDescInput.value.trim();
+        const sound = soundInput.value.trim();
+        const soundOk = soundOkInput.checked;
+        const rating = document.querySelector('input[name="rating"]:checked');
+
+        if (!shot || !take) {
+            alert('Полетата "Кадър" и "Дубъл" са задължителни!');
+            return;
+        }
+
+        if (editingIndex !== null) {
+            // Update existing take
+            const takeToUpdate = takes[editingIndex];
+            takeToUpdate.shot = shot;
+            takeToUpdate.take = take;
+            takeToUpdate.plan = plan;
+            takeToUpdate.description = description;
+            takeToUpdate.sound = sound;
+            takeToUpdate.soundOk = soundOk;
+            takeToUpdate.rating = rating ? parseInt(rating.value) : 0;
+        } else {
+            // Add new take
+            const takeData = {
+                id: Date.now(), // simple unique id
+                timestamp: new Date().toISOString(),
+                shot,
+                take,
+                plan,
+                description,
+                sound,
+                soundOk,
+                rating: rating ? parseInt(rating.value) : 0,
+            };
+            takes.push(takeData);
+        }
+
+        saveToLocalStorage();
+        renderTable();
+        resetForm();
+    }
+    
+    /**
+     * Saves the current take and prepares the form for the next take of the same scene.
+     */
+    function addAndNext() {
+        const currentTakeValue = takeInput.value;
+        const shotValue = shotInput.value;
+        const planValue = planInput.value;
+        
+        saveTake();
+        
+        // After saving, if it wasn't an edit, set up for the next take
+        if (editingIndex === null) {
+            shotInput.value = shotValue;
+            planInput.value = planValue;
+            takeInput.value = currentTakeValue ? parseInt(currentTakeValue) + 1 : 1;
+            actionDescInput.value = '';
+            soundInput.value = '';
+            soundOkInput.checked = false;
+            actionDescInput.focus();
+        }
+    }
+
+    /**
+     * Prepares the form for editing a specific take.
+     * @param {number} index - The index of the take to edit.
+     */
+    function startEdit(index) {
+        editingIndex = index;
+        const take = takes[index];
+
+        shotInput.value = take.shot;
+        takeInput.value = take.take;
+        planInput.value = take.plan;
+        actionDescInput.value = take.description;
+        soundInput.value = take.sound;
+        soundOkInput.checked = take.soundOk;
+
+        const ratingInput = document.getElementById(`star${take.rating}`);
+        if (ratingInput) ratingInput.checked = true;
+        else {
+            const checkedRating = document.querySelector('input[name="rating"]:checked');
+            if (checkedRating) checkedRating.checked = false;
+        }
+
+        saveBtn.textContent = 'Актуализирай';
+        saveBtn.classList.replace('primary', 'success');
+        window.scrollTo(0, 0);
+    }
+
+    /**
+     * Deletes a take from the log.
+     * @param {number} index - The index of the take to delete.
+     */
+    function deleteTake(index) {
+        if (confirm(`Сигурни ли сте, че искате да изтриете този запис?`)) {
+            takes.splice(index, 1);
+            saveToLocalStorage();
+            renderTable();
+            if(editingIndex === index) resetForm();
+        }
+    }
+    
+    /**
+     * Resets the form to its initial state.
+     */
+    function resetForm() {
+        shotInput.value = '';
+        takeInput.value = '';
+        planInput.value = '';
+        actionDescInput.value = '';
+        soundInput.value = '';
+        soundOkInput.checked = false;
+        
+        const checkedRating = document.querySelector('input[name="rating"]:checked');
+        if (checkedRating) checkedRating.checked = false;
+        
+        editingIndex = null;
+        saveBtn.textContent = 'Запиши';
+        saveBtn.classList.replace('success', 'primary');
+    }
+
+    /**
+     * Deletes all data after confirmation.
+     */
+    function clearAllData() {
+        if (confirm('!!! ВНИМАНИЕ !!!\nСигурни ли сте, че искате да изтриете абсолютно всички записи?\nТова действие е необратимо.')) {
+            takes = [];
+            saveToLocalStorage();
+            renderTable();
+            resetForm();
+        }
+    }
+
+    /**
+     * Downloads the log data as a CSV file.
+     */
+    function downloadCSV() {
+        if (takes.length === 0) {
+            alert('Няма данни за изтегляне.');
+            return;
+        }
+
+        const headers = ['Дата и час', 'Кадър', 'Дубъл', 'План', 'Описание', 'Рейтинг', 'Звук (файл)', 'Звук ОК?'];
+        let csvContent = headers.join(',') + '\n';
+
+        takes.forEach(take => {
+            const row = [
+                formatDate(take.timestamp),
+                take.shot,
+                take.take,
+                take.plan,
+                `"${take.description.replace(/"/g, '""')}"`,
+                take.rating,
+                take.sound,
+                take.soundOk ? 'Да' : 'Не'
+            ];
+            csvContent += row.join(',') + '\n';
+        });
+
+        const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        const date = new Date().toISOString().slice(0, 10);
+        link.setAttribute('download', `script_log_${date}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+    /**
+     * Simple HTML escaper to prevent XSS.
+     */
+    function escapeHTML(str) {
+        if (typeof str !== 'string') return '';
+        const p = document.createElement('p');
+        p.appendChild(document.createTextNode(str));
+        return p.innerHTML;
+    }
+    
+    /**
+     * Formats an ISO date string to a readable format.
+     */
+    function formatDate(isoString) {
+        if (!isoString) return 'Няма данни';
+        const date = new Date(isoString);
+        const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+        return date.toLocaleDateString('bg-BG', options);
+    }
+
+    // --- Theme Switcher Logic ---
+    function applyTheme(theme) {
+        if (theme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeSwitcher.innerHTML = '☀️'; // Sun icon for switching to light
+        } else {
+            document.body.classList.remove('dark-mode');
+            themeSwitcher.innerHTML = '🌙'; // Moon icon for switching to dark
+        }
+    }
+
+    function toggleTheme() {
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        localStorage.setItem('theme', newTheme);
+        applyTheme(newTheme);
+    }
+    
+    function loadTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        applyTheme(savedTheme);
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromLocalStorage();
+        loadTheme();
+    });
+    saveBtn.addEventListener('click', saveTake);
+    themeSwitcher.addEventListener('click', toggleTheme);
+
+</script>
+</body>
+</html>
+�
